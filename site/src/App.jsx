@@ -11,6 +11,7 @@ export default function App() {
         <Route path="demo" element={<Demo />} />
         <Route path="about" element={<Page id="about" />} />
         <Route path="blog" element={<Page id="blog" />} />
+        <Route path="blog/millie-2" element={<Page id="blog-millie-2" />} />
         <Route path="blog/millie-1-1" element={<Page id="blog-millie-1-1" />} />
         <Route path="blog/millie-cli" element={<Page id="blog-millie-cli" />} />
         <Route path="millie/cli" element={<Page id="millie-cli" />} />

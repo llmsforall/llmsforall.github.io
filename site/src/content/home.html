@@ -46,6 +46,18 @@
       <div class="floor-grid" aria-hidden="true"></div>
     </section>
 
+    <section class="millie-release" aria-labelledby="millie-release-title">
+      <h2 id="millie-release-title">Millie 2 on a phone<span class="release-scale"><span>177B parameters,</span> <span>1M tokens of context</span></span></h2>
+      <div>
+        <p>On an iPhone 18 Pro, it generates 14 tokens per second with a short input and 10 tokens per second at 1M tokens of context.</p>
+        <div class="release-actions">
+          <a class="rule-link" href="https://huggingface.co/llmsforall/Millie-2-Q3">Get the model ↗</a>
+          <a href="/blog/millie-2/">Blog post →</a>
+          <a href="https://arxiv.org/abs/2611.41874">Paper ↗</a>
+        </div>
+      </div>
+    </section>
+
     <div class="catalog">
     <div class="catalog-rule">
       <p>MODELS <span>/</span> SOFTWARE</p>
@@ -55,28 +67,29 @@
       <h2 id="models-title">01.MILLIE MODELS</h2>
       <p class="product-kicker">Capable models, compressed for phones and laptops</p>
       <div class="stat-row">
-        <p><strong>35B</strong><span>PARAMETERS</span></p>
-        <p><strong>~3B</strong><span>ACTIVE / TOKEN</span></p>
+        <p><strong>177B</strong><span>PARAMETERS</span></p>
+        <p><strong>6.7B</strong><span>ACTIVE / TOKEN</span></p>
       </div>
       <div class="note-card note-left">
-        <p>We train highly compressed models for local reasoning, conversation, and coding. Our 35-billion-parameter mixture-of-experts models use roughly 3 billion parameters per token. Millie 1.1 brings our ternary model to phones; the original Millie family powers our coding agent.</p>
+        <p>Millie 2 uses 6.7 billion of its 177 billion parameters to generate each token. It streams model weights and attention data from storage so it can answer questions about a million tokens of text on iPhone and Android.</p>
         <p>We build the weight formats, inference kernels, and memory management that make these models practical across phones, laptops, and desktops.</p>
         <ul>
-          <li><a href="https://huggingface.co/llmsforall/Millie-1.1-35B-A3B-Ternary">Millie 1.1 on Hugging Face →</a></li>
-          <li><a href="https://github.com/llmsforall/millie-runtime/">Inference runtime →</a></li>
+          <li><a href="https://huggingface.co/llmsforall/Millie-2-Q3">Millie 2 Q3 ↗</a></li>
+          <li><a href="https://huggingface.co/llmsforall/Millie-2-Ternary">Millie 2 Ternary ↗</a></li>
+          <li><a href="https://github.com/llmsforall/millie-runtime/">Millie Runtime 0.2 ↗</a></li>
         </ul>
       </div>
       <ul class="feature-row">
         <li><img src="/assets/icons/fa6-solid_unlock.png" alt="" width="24" height="24">Open weights</li>
         <li><span class="feature-icons"><img src="/assets/icons/at-icons_text.png" alt="" width="24" height="24"><img src="/assets/icons/at-icons_image.png" alt="" width="24" height="24"></span>Text + image</li>
-        <li><img src="/assets/icons/fa7-solid_hexagon-nodes.png" alt="" width="24" height="24">35B MoE</li>
-        <li><img src="/assets/icons/material-symbols-light_token.png" alt="" width="24" height="24">~3B / token</li>
+        <li><img src="/assets/icons/fa7-solid_hexagon-nodes.png" alt="" width="24" height="24">177B MoE</li>
+        <li><img src="/assets/icons/material-symbols-light_token.png" alt="" width="24" height="24">6.7B / token</li>
       </ul>
     </section>
 
     <section id="chat" class="product-block split" aria-labelledby="chat-title">
       <div class="split-head">
-        <h2 id="chat-title">02.MILLIE FOR IPHONE</h2>
+        <h2 id="chat-title">02.MILLIE IPHONE APP</h2>
         <p class="product-kicker">Private AI, right on your phone.</p>
       </div>
       <div class="split-body">

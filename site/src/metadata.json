@@ -272,5 +272,31 @@
         "content": "Tell us what you\u2019re building and where you want AI to run."
       }
     ]
+  },
+  "/blog/millie-2": {
+    "title": "Millie 2: a 177B model and a million tokens of context on a phone \u2014 LLMs For All",
+    "canonical": "https://www.llmsforall.com/blog/millie-2/",
+    "meta": [
+      {
+        "name": "description",
+        "content": "On an iPhone 18 Pro, it generates 14 tokens per second with a short input and 10 tokens per second when answering questions about a million-token document."
+      },
+      {
+        "property": "og:title",
+        "content": "Millie 2: a 177B model and a million tokens of context on a phone"
+      },
+      {
+        "property": "og:description",
+        "content": "On an iPhone 18 Pro, it generates 14 tokens per second with a short input and 10 tokens per second when answering questions about a million-token document."
+      },
+      {
+        "property": "og:type",
+        "content": "article"
+      },
+      {
+        "property": "og:url",
+        "content": "https://www.llmsforall.com/blog/millie-2/"
+      }
+    ]
   }
 }

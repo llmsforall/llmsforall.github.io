@@ -1,0 +1,181 @@
+<main class="blog-content wrap" id="main"><article class="release-post millie-article">
+<p class="post-date"><time datetime="2026-12-01">December 1, 2026</time></p>
+<h1 id="millie-2-a-177b-model-and-a-million-tokens-of-context-on-a-phone">Millie 2: a 177B model and a million tokens of context on a phone</h1>
+<p>Most people assume that running a powerful AI model takes specialized hardware in a data center. With Millie 2, we wanted to see how far we could get with hardware people already own. It turns out a phone can do quite a lot.</p>
+<p>Millie 2 runs a <strong>177-billion-parameter language model on iPhone and Android phones</strong>. The model can draw on <strong>a million tokens of context</strong> when it answers, roughly several books’ worth of text in one session. On an iPhone 18 Pro, the main version generates an answer at <strong>14 tokens per second with a short input</strong> and <strong>10 tokens per second with a million tokens of context</strong>.</p>
+<p>The main version of Millie 2 matches or comes close to its parent model, Qwen 3.8 Flash Next, across a range of tasks, from scientific reasoning and following detailed instructions to fixing bugs in real software projects. We tested it on <strong>agentic tasks</strong>, where the model chooses actions and uses tools to get things done, such as editing code, navigating websites, and controlling apps. For the website tests, we ran the model on an iPhone. For the app tests, we ran it on a Samsung Galaxy.</p>
+<p>The iPhone 18 Pro has 12 GB of working memory, or RAM. The main model file takes up 56 GB of storage even after compression. At two bytes per parameter, the weights alone would take about 354 GB. At a million tokens of context, the model needs access to another 13 GB of data about the text it has read. To run the model on a phone, we changed how the phone loads its weights and retrieves that saved data. We also developed low-cost training to recover much of the performance that would otherwise be lost to compression and expert streaming.</p>
+<p>AI companies are investing heavily in datacenters to serve models. How much infrastructure they need depends partly on where that work happens. A phone can now run a model that fixes real software issues and can answer questions about a document hundreds of thousands of words long. That makes it possible to build more capable applications around information that stays on the user’s device.</p>
+<p><video controls playsinline preload="metadata" src="/assets/millie-2/millie-demo.mp4"></video></p>
+<p><em>The smaller version of Millie 2 running on an iPhone in real time. This version is called ternary because many of its weights are stored using three possible values. The phone answers a reasoning question and then a question about a U.S. Food and Drug Administration (FDA) document with a million tokens of context. The phone read the document ahead of time so the model could pick up where it left off. The model receives the question during the demo and generates the answer live.</em></p>
+<h2 id="why-this-is-a-substantial-jump">Why this is a substantial jump</h2>
+<p>A phone has plenty of storage compared with its working memory, or RAM. Storage is much slower to read. A model can fit on the phone’s storage and still be unusable if generating each token requires too much data to be loaded.</p>
+<p>Long inputs create a second memory problem. The model saves information about the text it has read so it can refer back to it when answering. This saved data, called the attention cache, grows with the length of the input.</p>
+<p>We had already run a <strong>35-billion-parameter model on a phone</strong> with <a href="/blog/millie-1-1/">Millie 1.1</a>. PrismML ran <a href="https://prismml.com/news/prismml-releases-bonsai-27b">1-bit Bonsai 27B</a> on an iPhone 17 Pro. One bit per weight means the stored code can make just two choices. Qualcomm demonstrated <a href="https://www.qualcomm.cn/news/releases/2026/09/releases-2026-09-22-2">StepEdge-Omni</a>, a 30-billion-parameter model, on a prototype phone using its new Snapdragon chip. Apple’s <a href="https://machinelearning.apple.com/research/introducing-third-generation-of-apple-foundation-models">AFM 3 Core Advanced</a> has 20 billion parameters, and Google’s <a href="https://developers.googleblog.com/en/introducing-gemma-3n-developer-guide/">Gemma 3n E4B</a> has 8 billion in total. Millie 2 is about five times as large as Millie 1.1.</p>
+<figure class="wide"><a href="/assets/millie-2/phone-model-scale.png" target="_blank"><img src="/assets/millie-2/phone-model-scale.png" alt="Selected language models that run on phones, shown by total parameter count. Apple AFM 3 Core has 3B, Google Gemma 3n E4B has 8B, Apple AFM 3 Core Advanced has 20B, PrismML 1-bit Bonsai 27B has 27.8B, Qualcomm’s StepEdge-Omni demo used a 30B model, Millie 1.1 has 35B, and Millie 2 has 177B."></a></figure>
+<p>At a million tokens, keeping the full attention cache and the index the model uses to search it in working memory would take about <strong>13.5 GB</strong>. With <strong>Residency-Biased Attention (RBA)</strong>, the phone keeps the index in RAM and favors reusing attention data it already has there. At this length, the index and attention data together take <strong>0.61 GB</strong> with more aggressive RBA, about one twenty-second as much. More conservative RBA uses <strong>1.25 GB</strong>, about one eleventh as much.</p>
+<figure class="wide"><a href="/assets/millie-2/attention-memory-scale.png" target="_blank"><img src="/assets/millie-2/attention-memory-scale.png" alt="Attention data in RAM at one million tokens: 0.61 GB with more aggressive RBA, 1.25 GB with more conservative RBA, and 13.5 GB with the full attention cache and index in RAM."></a></figure>
+<p><em>The bars show calculated memory for attention data. At a million tokens, the full cache and its index exceed the iPhone’s 12 GB and leave about 2.5 GB on a 16 GB Android phone for the model, the operating system, and everything else.</em></p>
+<p>One million tokens is the model’s supported context length. How much further can the phone itself go? We repeated the saved document cache to give the model 2.5 million positions to search. With that history, the 12 GB iPhone 18 Pro generated 128 new tokens at <strong>7.6 tokens per second</strong>.</p>
+<p>There is substantial industry interest in moving larger models onto phones. In November, Qualcomm CEO Cristiano Amon described leading AI companies targeting 100B-parameter models running locally on smartphones with all-day battery life by 2028. Millie 2 demonstrates the large-model execution part of that goal on phones today. <a href="https://s204.q4cdn.com/645488518/files/content_files/Q4FY26-Earnings-Conference-Call_Transcript_11-5-26_Final.pdf">Qualcomm’s earnings-call transcript</a>.</p>
+<p>We built Millie 2 by adapting Qwen 3.8 Flash Next, the parent model we compare against in this post. Most of the weights in both models are in small networks called <strong>experts</strong>. For each token, each model chooses a subset of those experts to activate. Millie 2 uses about 6.7 billion of its 177 billion weights for each prediction, while the phone keeps the whole model available in storage.</p>
+<p>We offer two versions. In the main version, <strong><a href="https://huggingface.co/llmsforall/Millie-2-Q3">Q3</a></strong>, each expert weight is stored as a three-bit code that picks one of eight levels. The smaller <strong><a href="https://huggingface.co/llmsforall/Millie-2-Ternary">ternary</a></strong> version uses three levels and takes up 36.9 GB on storage. This way of compressing weights by giving them fewer possible values is called <strong>quantization</strong>.</p>
+<h2 id="three-advances-made-this-possible">Three advances made this possible</h2>
+<p><strong>Expert streaming makes room for a much larger model.</strong> Millie 2 keeps some experts’ weights in RAM between tokens. When choosing which experts to activate, Millie 2 favors ones whose weights are already in RAM. It also predicts which experts it may need next so the phone can start loading their weights while it’s still computing.</p>
+<p><strong>Attention streaming makes room for much longer inputs.</strong> We developed <strong>Residency-Biased Attention (RBA)</strong> to favor data already in RAM when choosing which parts of the input to retrieve. We keep a small index of all the text the model has read and store the detailed attention data on the phone’s storage. The model predicts which portions of that history it will need and starts loading their data in advance. It can select from across the history while keeping only a fraction of the detailed data in RAM.</p>
+<p><strong>Low-cost recovery training restores much of the performance lost to compression and expert streaming.</strong> We leave the stored weight codes fixed and learn a multiplier shared by each group of weights. Changing that multiplier adjusts the whole group together, so training has far fewer numbers to update. Our training code uses the compressed weights directly both when running the model and when calculating the updates, which reduces training memory. We train with the expert choices restricted by the streaming rules the model uses when it runs on the phone. We ran this recovery training on a single server with four NVIDIA RTX PRO 6000 GPUs, training the scales on about 39 million tokens of model responses for Q3 and 100 million for ternary. For comparison, DeepSeek used <a href="https://arxiv.org/abs/2412.19437">14.8 trillion tokens</a> to pretrain DeepSeek-V3 from scratch.</p>
+<h2 id="enough-capability-to-do-useful-work">Enough capability to do useful work</h2>
+<p>We tested Millie 2 on phones and on CUDA GPUs, using the same streaming rules on both. For all five tests below, we ran Millie 2 Q3 with expert streaming and the more aggressive RBA setting, with a context limit of 131,072 tokens. The comparison is with Qwen 3.8 Flash Next running with its native attention and routing.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th style="text-align:left">Test</th>
+<th style="text-align:right">Millie 2 (Q3)</th>
+<th style="text-align:right">Qwen 3.8 Flash Next</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Difficult science questions<span class="table-detail">(GPQA Diamond)</span></td>
+<td style="text-align:right"><strong>91.9%</strong></td>
+<td style="text-align:right">90.4%</td>
+</tr>
+<tr>
+<td style="text-align:left">Python programming<span class="table-detail">(HumanEval+)</span></td>
+<td style="text-align:right"><strong>92.1%</strong></td>
+<td style="text-align:right">95.7%</td>
+</tr>
+<tr>
+<td style="text-align:left">Competitive programming<span class="table-detail">(LiveCodeBench v6)</span></td>
+<td style="text-align:right"><strong>90.5%</strong></td>
+<td style="text-align:right">91.2%</td>
+</tr>
+<tr>
+<td style="text-align:left">Following detailed instructions<span class="table-detail">(IFBench, strict)</span></td>
+<td style="text-align:right"><strong>81.0%</strong></td>
+<td style="text-align:right">82.0%</td>
+</tr>
+<tr>
+<td style="text-align:left">Multistep reasoning<span class="table-detail">(MuSR)</span></td>
+<td style="text-align:right"><strong>76.6%</strong></td>
+<td style="text-align:right">78.8%</td>
+</tr>
+</tbody>
+</table></div>
+<p>At these contexts, the more aggressive RBA setting scored within three percentage points of the same Q3 model using its original attention method on each of the five tests.</p>
+<p>We tested both RBA settings on 64 questions about million-token inputs. For every question, the supporting facts appeared at least 500,000 tokens earlier. In a GPU simulation of the phone settings, Millie 2 read the input using its original attention method. It then answered 47 questions correctly with more aggressive RBA, 54 with more conservative RBA, and 51 when it continued using its original attention method.</p>
+<p>The technical paper includes more tests and checks how closely the server and phone versions agree. <a href="https://arxiv.org/abs/2611.41874">Technical paper</a></p>
+<p>The agentic tests ask the model to fix software bugs, complete tasks by running commands, use websites, or control Android apps. The table shows the share of tasks that passed the benchmark’s checks within its time or action limits.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th style="text-align:left">Test</th>
+<th style="text-align:right">Tasks</th>
+<th style="text-align:left">Millie 2 ran on</th>
+<th style="text-align:right">Q3</th>
+<th style="text-align:right">Ternary</th>
+<th style="text-align:right">Qwen 3.8 Flash Next</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">SWE-bench Verified</td>
+<td style="text-align:right">500</td>
+<td style="text-align:left">Server</td>
+<td style="text-align:right"><strong>78.4%</strong></td>
+<td style="text-align:right">75.2%</td>
+<td style="text-align:right">80.6%</td>
+</tr>
+<tr>
+<td style="text-align:left">Terminal-Bench 2.1</td>
+<td style="text-align:right">89</td>
+<td style="text-align:left">Server</td>
+<td style="text-align:right"><strong>68.5%</strong></td>
+<td style="text-align:right">53.9%</td>
+<td style="text-align:right">73.0%</td>
+</tr>
+<tr>
+<td style="text-align:left">WebArena Lite</td>
+<td style="text-align:right">70</td>
+<td style="text-align:left">iPhone</td>
+<td style="text-align:right"><strong>64.3%</strong></td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">61.4%</td>
+</tr>
+<tr>
+<td style="text-align:left">AndroidWorld</td>
+<td style="text-align:right">116</td>
+<td style="text-align:left">Samsung Galaxy S26 Ultra</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right"><strong>69.0%</strong></td>
+<td style="text-align:right">75.9%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Qwen 3.8 Flash Next ran on a server for all four tests. Millie 2 used expert streaming for all four tests, with original attention on the two server benchmarks and RBA on the two phones. We ran Millie 2 on the phones and kept the existing benchmark software on separate computers, where it ran the browser or Android emulator and checked the results.</p>
+<p>SWE-bench Verified tasks ran with internet access disabled. The agent worked from the project files, and automated tests checked each fix. Terminal-Bench scores reflect the first attempt at each task.</p>
+<p>These Q3 speed measurements use the same expert settings as the tests above.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th style="text-align:left">Device</th>
+<th style="text-align:left">Context length</th>
+<th style="text-align:right">Speed<span class="table-detail">(tokens per second)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">iPhone 18 Pro</td>
+<td style="text-align:left">Short</td>
+<td style="text-align:right"><strong>14.1</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">iPhone 18 Pro</td>
+<td style="text-align:left">1M (FDA document)</td>
+<td style="text-align:right"><strong>9.9</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">iPhone 18 Pro</td>
+<td style="text-align:left">2.5M (repeated prefix)</td>
+<td style="text-align:right"><strong>7.6</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">RedMagic 12 Pro</td>
+<td style="text-align:left">Short</td>
+<td style="text-align:right"><strong>9.6</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">RedMagic 12 Pro</td>
+<td style="text-align:left">1M (FDA document)</td>
+<td style="text-align:right"><strong>7.2</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><em>The iPhone’s short-input speed is measured over the first 128 tokens of a longer answer. At 1M context, both phones answered a question about the saved FDA document. The RedMagic’s 1M document run used the Galaxy S26 Ultra’s AndroidWorld attention settings. For the iPhone’s 2.5M test, we repeated the saved document cache and used the more conservative RBA setting. These speeds measure how fast the phone generates the reply after it has processed the input.</em></p>
+<p>For a cloud reference, replies streamed through Codex at about <strong>41 Qwen tokens per second for GPT‑6.1 Sol</strong> and <strong>37 for GPT‑6 Astra</strong>. We timed the visible text from the first chunk to the last on three short writing prompts and counted tokens with the same tokenizer Millie 2 uses.</p>
+<p>Ternary reaches <strong>16.9 tokens per second with a short input and 11.7 at 1M on iPhone</strong>, and <strong>14.3 with a short input and 8.5 at 1M on the RedMagic 12 Pro</strong>. The technical paper gives the settings and measurements for both versions.</p>
+<p>The phone slows down as it heats up. In an 8,192-token Q3 response on iPhone, generation averages 8.8 tokens per second across the full response. The headline speeds are from runs starting with a cool phone.</p>
+<h2 id="whats-possible-with-less-ram">What’s possible with less RAM</h2>
+<p>Streaming lets Millie 2 get close to its best measured generation speed and keep its predictions close to Qwen’s while using substantially less RAM. When you run it, you can tune how many experts it keeps in RAM and how strongly it favors reusing them. The chart calls these settings <em>resident experts</em> and <em>residency bias</em>. The black star marks the settings used for the main tests.</p>
+<p><strong>KL</strong>, short for Kullback–Leibler divergence, compares the probabilities Qwen (the <em>teacher</em>) and Millie 2 (the <em>student</em>) assign to the next token on the same text. Lower means their predictions are closer. The chart measures that difference in <em>nats</em>, a unit of information, per token. <em>Decode speed</em> is how fast the model writes its answer. One GiB of RAM is about 1.07 billion bytes.</p>
+<iframe class="tradeoff wide" title="Memory-speed-quality tradeoffs in Millie 2 Q3 on MacBook Air M5" src="/assets/millie-2/memory-speed-quality.html" loading="lazy"></iframe>
+<p><noscript><img src="/assets/millie-2/memory-speed-quality.png" alt="Memory-speed-quality tradeoffs in Millie 2 Q3."></noscript></p>
+<p><em>Measured on a 24 GB M5 MacBook Air to explore memory budgets beyond those available on the phones. Each point is a measured configuration. The lines connect the measured points.</em></p>
+<p>Like our expert streaming method, RBA lets us trade off memory, speed, and accuracy at inference time. We can adjust how much attention data stays in RAM and, at any given memory budget, how strongly the model favors passages whose data is already there. A stronger preference can speed up generation by reducing reads from storage, but it can also cause the model to overlook a passage it needs to answer correctly.</p>
+<h2 id="what-becomes-possible-when-the-model-stays-with-you">What becomes possible when the model stays with you</h2>
+<p>A useful personal assistant needs access to information that is specific to you. It may need documents you are working on, the history behind a project, or details from previous conversations. The more capable it becomes, the more useful that context becomes too.</p>
+<p>Running the model directly on the device lets it work with that information without sending it to a company that runs the model on remote servers. A person can ask questions about private documents. A business can build applications around confidential material while running the model on hardware it controls. Extensive context gives those applications room to work with substantial information at once.</p>
+<p>Availability matters as well. The model can continue running while you travel, when connectivity is poor, or during an outage. Applications that work with information already on the device can keep working offline.</p>
+<p>This also changes what developers can distribute. They can ship a capable model as part of an application and let the user’s device execute it. The provider can build a product around what the software does, with more of the model’s computation handled by hardware its users own.</p>
+<p>Running more requests locally lets applications use hardware people already own and reduces the work their providers need to serve in the cloud. The streaming techniques can also help when a model runs in a data center. Expert streaming can make a large model fit a smaller GPU memory budget when serving a single request or a small batch. When GPU memory limits how many long-context requests a server can handle, RBA can let the same hardware serve more users by keeping less of each request’s attention cache in GPU memory. The cost and environmental impact depend on how much hardware and electricity the resulting setup needs to serve the same workload.</p>
+<p>Developers could train different versions of the same model for different users, with each version running locally on the same hardware.</p>
+<p>The combination is powerful: a capable model, extensive private context, and execution that the user can control. Millie 2 brings the underlying model capability and context much further into reach on personal hardware.</p>
+<h2 id="where-powerful-ai-runs">Where powerful AI runs</h2>
+<p>The scale of investment in AI infrastructure reflects expectations about how much computation people will demand and where it will happen. As personal devices take on more of that work, more applications can run the model on the device itself.</p>
+<p>We should take that possibility seriously. Phones and laptops are already a large part of the infrastructure people use to work, communicate, and manage their lives. Increasing what those devices can do with AI has consequences for privacy, availability, software distribution, and the infrastructure application providers need to operate.</p>
+<p>Datacenters will continue to train models, serve requests remotely, and run many tasks at once. We see a future where local AI is a major computing platform, with capable models working alongside people’s information on devices they control. Our next step is to make it easier for developers to run these models reliably inside their apps, with support for more models and devices.</p>
+<p>Millie 2 demonstrates that a phone can run a 177B model with million-token context, strong results on hard tests, and useful generation speed. That changes what we can expect from personal hardware today. We want to make powerful AI something people can run and control on their own devices, and we want other developers to be able to build on this work.</p>
+<h2 id="release">Release</h2>
+<p>We’re releasing both versions of Millie 2 and the code that runs them. <a href="https://huggingface.co/llmsforall/Millie-2-Q3">Millie 2 Q3</a> is the main model. <a href="https://huggingface.co/llmsforall/Millie-2-Ternary">Millie 2 Ternary</a> takes up less storage. <a href="https://github.com/llmsforall/millie-runtime/">Millie Runtime 0.2</a> runs both versions. The <a href="https://arxiv.org/abs/2611.41874">technical paper</a> describes the methods, benchmarks, and how we measured them.</p>
+
+</article></main>

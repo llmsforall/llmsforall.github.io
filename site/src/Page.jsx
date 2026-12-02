@@ -6,6 +6,7 @@ import heroAnimation from '../assets/hero_animation.json'
 import home from './content/home.html?raw'
 import about from './content/about.html?raw'
 import blog from './content/blog.html?raw'
+import blogMillie2 from './content/blog-millie-2.html?raw'
 import blogMillie from './content/blog-millie-1-1.html?raw'
 import blogCli from './content/blog-millie-cli.html?raw'
 import millieCli from './content/millie-cli.html?raw'
@@ -18,6 +19,7 @@ const pages = {
   home,
   about,
   blog,
+  'blog-millie-2': blogMillie2,
   'blog-millie-1-1': blogMillie,
   'blog-millie-cli': blogCli,
   'millie-cli': millieCli,

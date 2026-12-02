@@ -11,7 +11,7 @@ export default function Footer() {
         </Link>
         <div>
           <h2>Software</h2>
-          <a href="https://apps.apple.com/us/app/millie-by-llms-for-all/id6800522384">Millie for iPhone</a>
+          <a href="https://apps.apple.com/us/app/millie-by-llms-for-all/id6800522384">Millie iPhone app</a>
           <Link to="/#cli">Millie CLI</Link>
           <Link to="/#models">Models</Link>
         </div>
